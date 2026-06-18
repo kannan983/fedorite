@@ -1,0 +1,23 @@
+# Build outputs — large, regenerable, never in git
+*.iso
+*.img
+*.rpm
+*.srpm
+
+# Secrets — NEVER commit
+**/.config/copr
+*copr-config*
+*.pem
+*.key
+id_rsa*
+
+# Session transcripts (may contain pasted secrets) — excluded on purpose
+*.jsonl
+
+# Editor / OS noise
+.DS_Store
+*.swp
+*~
+
+# Serena runtime dir (memories are copied into memory/serena/ instead)
+.serena/

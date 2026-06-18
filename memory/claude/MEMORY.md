@@ -1,0 +1,1 @@
+- [Fedorite project](fedorite-project.md) — Fedora-based security distro (Kali rival); Kickstart→ISO, stripped KDE only, Phase 1 done

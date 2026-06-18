@@ -1,0 +1,8 @@
+[fedorite]
+name=Fedorite Tools - $basearch
+baseurl=https://download.copr.fedorainfracloud.org/results/kannan-08/fedorite-tools/fedora-$releasever-$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/kannan-08/fedorite-tools/pubkey.gpg
+repo_gpgcheck=0
+skip_if_unavailable=False
