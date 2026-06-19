@@ -85,8 +85,9 @@ The full split of "what was given" vs "what was built" lives in [`ledger/what-yo
 | 1 — The Assay | Feasibility & research | ✅ Done |
 | 2 — The First Ingot | First bootable ISO | ✅ Done & boot-tested |
 | 3 — The Copper Forge | Packaging + public repo (COPR) | ✅ Live & public |
-| Docs — The Handbook | This documentation | 🚧 In progress (you're reading it) |
-| Next | Wire the repo into the ISO; package more tools | ⏳ Upcoming |
+| 4 — Wiring the Depot | ISO built from our own repo; forged `dalfox` | ✅ Done & verified |
+| Docs — The Handbook | This documentation | 🚧 Growing each expedition |
+| Next | Vendor deps (harden the forge); recon tool-belt; 3-month daily-driver test | ⏳ Upcoming |
 
 **Try it (on any Fedora machine):**
 ```bash

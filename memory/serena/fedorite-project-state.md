@@ -1,47 +1,35 @@
 # Fedorite — Project State (Serena memory)
 
-**Fedorite** = an open-source, Fedora 44-based security-testing Linux distribution (Kali/Parrot rival, but RPM world). Ships as ONE live ISO: daily-driver capable + hacking tools grouped by category. Theme = MINING / treasure hunting (finding a rare "Fedorite" gem = finding a vulnerability). Project dir: `/home/kannan/Projects/ADK/Fedorite`.
+**Fedorite** = open-source, Fedora 44-based security-testing distro (Kali/Parrot rival, RPM world). One live ISO: daily-driver KDE + categorized hacking tools. Theme = MINING (Fedorite gem = a found vulnerability; COPR = "Copper Forge"). Dir: `/home/kannan/Projects/ADK/Fedorite`. Public GitHub (private repo): github.com/krisk248/fedorite.
 
 ## Roles
-- **Kannan** = the Architect (vision, decisions, direction). FAS user `kannan-08`.
-- **Claude** = the Builder (implementation, research, packaging).
+- **Kannan** = Architect (vision/decisions). FAS user `kannan-08`.
+- **Claude** = Builder (implementation/research/packaging).
 
-## Working style (Kannan's rules)
-GROW framework (Goal/Result/Objective/Writing). Teach-as-we-go: mental model + analogy every turn. Start basic, build in phases. Mining theme everywhere. KDE Plasma only (NEVER GNOME), stripped down. Concise, no fluff.
+## Working style
+GROW framework (Goal/Result/Objective/Writing). Teach with mental model + analogy each turn. Phases = "expeditions". Mining theme everywhere. KDE Plasma only (NEVER GNOME), stripped. No-bias reality.
 
-## Status by phase (as of 2026-06-18)
-- **Phase 1 Feasibility — DONE.** Verdict: feasible. Precedent = Fedora Security Lab (official spin, ships Xfce). Build method chosen: Kickstart → livemedia-creator. Honest reality: 80% of work is tool packaging + maintenance, not image building. No kernel dev needed.
-- **Phase 2 First ISO — DONE + boot-confirmed.** Built `Fedorite-Live-KDE-44-x86_64.iso` (2.8GB, hybrid bootable). Booted in QEMU → KDE Plasma 6, liveuser autologin, tools run. Kickstart at `fedorite-live.ks`.
-- **Phase 3 Packaging system — DONE + PUBLIC.** Chose Kali-style model: own RPM repo + meta-packages on COPR, native RPMs. Repo LIVE at https://copr.fedorainfracloud.org/coprs/kannan-08/fedorite-tools . Public install proven: `sudo dnf copr enable kannan-08/fedorite-tools && sudo dnf install fedorite-tools-web` (GPG-signed). 
-- **Documentation (this turn) — building `mines/` handbook.**
+## Status (as of 2026-06-19)
+- **Exp 1 Feasibility — DONE.** Precedent: Fedora Security Lab. Method: Kickstart→livemedia-creator. 80% of work = tool packaging/maintenance.
+- **Exp 2 First ISO — DONE + boot-confirmed.** `Fedorite-Live-KDE-44-x86_64.iso`, KDE Plasma 6, liveuser autologin.
+- **Exp 3 Copper Forge — DONE + PUBLIC.** COPR repo LIVE: copr.fedorainfracloud.org/coprs/kannan-08/fedorite-tools. `sudo dnf copr enable kannan-08/fedorite-tools && sudo dnf install fedorite-tools-web` works (GPG-signed).
+- **Exp 4 Wiring the Depot — DONE + verified (2026-06-19).** ISO %post now does `dnf copr enable` + installs fedorite-release + fedorite-tools-web FROM our COPR (proven in %post log). Forged **dalfox 3.1.0** (Rust, see below), added to fedorite-tools-web meta (bumped 1.0→1.1), proven it flows to users via `dnf upgrade` (dalfox auto-installed). New depot-wired ISO built (boot.iso on VM, not yet pulled to host/boot-tested this round).
 
 ## Build VM
-`kannan@192.168.122.61` pw `1812`, Fedora 44, 8 core/10GB/150GB. Drive via pexpect helpers: `/tmp/vmrun.py` (run cmd), `/tmp/vmput.py` (push file), `/tmp/vmget.py` (pull file). copr-cli token in VM `~/.config/copr` (expires 2026-12-15).
+`kannan@192.168.122.61` pw `1812`, F44, 8 core/10GB/150GB. Has BOTH packaging tools AND ISO build tools (lorax/anaconda-tui/livesys-scripts installed this session). pexpect helpers: `/tmp/vmrun.py`, `/tmp/vmput.py`, `/tmp/vmget.py` (HOST=.61). copr-cli token in VM `~/.config/copr` (expires 2026-12-15). COPR project now has **--enable-net on** (for Rust/Go builds that fetch deps).
 
-## Packaging assets (in `packaging/`)
-- `fedorite-live.ks` — the kickstart (self-contained).
-- `sqlmap.spec` — native RPM of sqlmap (needs shebang fix: `find ... sed '1s@#!/usr/bin/env python$@#!/usr/bin/python3@'`).
-- `fedorite-tools-web.spec` — meta-package (Requires: sqlmap ffuf gobuster nuclei whatweb).
-- `fedorite-release.spec` — ships /etc/yum.repos.d/fedorite.repo (now points at COPR, gpgcheck=1).
-- `fedorite.repo` — production repo config.
+## Packaging assets (`packaging/`)
+- `fedorite-live.ks` — kickstart, NOW depot-wired (%post: copr enable + install fedorite-release + fedorite-tools-web; added dnf-plugins-core to %packages).
+- `sqlmap.spec` (Python, shebang fix), `dalfox.spec` (Rust/cargo, `cargo build --release --locked`, BuildRequires cargo+gcc, debug_package %{nil}), `fedorite-tools-web.spec` (meta, v1.1 now Requires sqlmap+dalfox+ffuf+gobuster+nuclei+whatweb), `fedorite-release.spec` (v44-2, ships COPR .repo gpgcheck=1), `fedorite.repo`.
 
-## Build/packaging gotchas learned (CRITICAL — don't re-hit)
-1. spin-kickstarts retired in F44 → self-contained kickstart.
-2. NO `text`/display-mode directive in kickstart (livemedia-creator forbids).
-3. livemedia-creator `--no-virt` does NOT honor kickstart `updates` repo during %packages depsolve → updates-only pkgs (nuclei) install in %post via dnf.
-4. Use explicit `--baseurl` (fast mirror) not mirrorlist/metalink for kickstart repos.
-5. Don't enable display manager via `services --enabled=sddm` (fatal on exit≠0) → symlink `/etc/systemd/system/display-manager.service` in %post.
-6. Boot pkgs needed in %packages: grub2-pc-modules grub2-tools grub2-tools-extra grub2-efi-x64 grub2-efi-x64-cdboot shim-x64 efibootmgr.
-7. Build needs SELinux Permissive (`setenforce 0`, resets on reboot); `--resultdir` must NOT pre-exist.
-8. Reboot VM for clean slate when orphan anaconda/lmc mounts pile up.
-9. Fedora shebang check forbids ambiguous `#!/usr/bin/env python` in RPMs.
-10. Confirmed F44-repo day-1 tools: nmap masscan subfinder dnsenum whatweb dnsx ffuf gobuster. nuclei=updates-only. NOT in F44: naabu, assetfinder, wfuzz.
+## Gotchas learned (don't re-hit)
+1. spin-kickstarts retired F44 → self-contained ks. 2. NO `text` display-mode in ks. 3. livemedia-creator --no-virt %packages depsolve ignores extra repos → install updates-only/COPR pkgs in %post. 4. Use explicit --baseurl (mirror) not mirrorlist/metalink for ks repos. 5. Don't enable DM via `services --enabled=sddm` (fatal) → symlink display-manager.service in %post. 6. Boot pkgs in %packages: grub2-pc-modules grub2-tools grub2-tools-extra grub2-efi-x64 grub2-efi-x64-cdboot shim-x64 efibootmgr. 7. Build needs SELinux Permissive (setenforce 0, resets on reboot); --resultdir must NOT pre-exist. 8. Reboot VM for clean slate when orphan anaconda/mounts pile up. 9. Fedora forbids ambiguous `#!/usr/bin/env python` in RPMs. 10. F44 base repo day-1 tools: nmap masscan subfinder dnsenum whatweb dnsx ffuf gobuster; nuclei=updates-only; NOT in F44: naabu/assetfinder/wfuzz. 11. **COPR build chroots have NO network by default** → vendor deps OR `copr-cli modify <proj> --enable-net on`. 12. **Verify tool language on the real source** — dalfox v3 is Rust (was Go); needs rustc>=1.93 (F44 has 1.96).
 
-## dnf semantics (for Kannan)
-`sudo dnf upgrade` updates EVERYTHING (OS+tools). Adding a tool = package RPM + add Requires to meta + bump meta version → users' `dnf upgrade` pulls new meta which pulls new tool. Meta = install convenience + grouping, not a custom upgrade trigger.
+## dnf semantics
+`sudo dnf upgrade` updates EVERYTHING. Add tool = package RPM → COPR build → add `Requires:` to meta + bump meta version → users' `dnf upgrade` pulls new meta → pulls new tool. (PROVEN with dalfox.)
 
-## Mining theme vocabulary
-Fedorite=the rare gem/the OS (also = a found vuln). The Mine=`mines/` workspace. Miners=us/contributors/users. Miner's Handbook=learning docs. Tools=mining gear. Ore/veins=bugs to find. COPR="Copper Forge" (smelter: source→RPM ingots). RPMs=ingots/minecarts. Repo=supply depot/trading post. dnf=the rail line. Meta-packages=tool-belts/equipment kits. ISO=fully-equipped expedition kit. Build VM=the assay office/test shaft. Phases=expeditions/dig depths.
+## Docs = `mines/` (public-grade, mining theme)
+`mines/README.md`, `GLOSSARY.md`, `minershandbook/00-05` (05 = Exp 4 depot wiring), `ledger/what-you-gave-what-i-built.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `museum/` (lore, brand/palette, blog, screenshots). Brand from real mineral (see memory `fedorite-brand-identity`).
 
-## Goal
-Wire repo into ISO (next), package more tools, then Kannan installs on a VM for a 3-month test → daily driver once stable. Will be hosted on Kannan's website as a project, with blog + outside developers → docs must be public-grade.
+## Next
+Harden forge (vendor deps for hermetic builds), package recon tool-belt (fedorite-tools-recon meta + recon tools), then 3-month daily-driver test → stable.

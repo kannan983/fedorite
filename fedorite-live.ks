@@ -1,7 +1,9 @@
 # =====================================================================
-# Fedorite Live  —  Phase 2 "prove the pipeline" build
-# Fedora 44 · stripped KDE Plasma 6 · day-1 GREEN tools only
-# Build with: livemedia-creator (see build notes)
+# Fedorite Live  —  Expedition 4: depot wired in
+# Fedora 44 · stripped KDE Plasma 6 · tools from the Fedorite COPR depot
+# The ISO now ships with our repo pre-wired (fedorite-release) and the
+# web tool-belt (fedorite-tools-web) installed from our own forge.
+# Build with: livemedia-creator (see mines/minershandbook)
 # =====================================================================
 
 # --- where packages come from (explicit baseurls: Anaconda reliably honors these
@@ -47,6 +49,9 @@ dracut-live
 livesys-scripts
 syslinux
 
+# depot tooling — lets %post enable our COPR repo
+dnf-plugins-core
+
 # ISO bootloaders (BIOS + UEFI) — lorax needs these to build the boot image
 grub2-pc-modules
 grub2-tools
@@ -73,16 +78,19 @@ dnsenum
 whatweb
 dnsx
 
-# --- Day-1: Web App Hacking ---
-ffuf
-gobuster
-# NOTE: nuclei is updates-only; livemedia-creator's %packages depsolve doesn't
-# honor the updates repo here, so it is installed in %post (chroot dnf works).
+# NOTE: Web App Hacking tools are NOT listed here. They come from the Fedorite
+# depot via the fedorite-tools-web meta-package, installed in %post — proving
+# the supply chain works inside the ISO build itself.
 %end
 
 %post
-# updates-only tools that %packages depsolve can't see (chroot dnf has metalink repos)
-dnf -y install nuclei || echo "WARN: nuclei install failed" >> /root/fedorite-build-warnings.txt
+# --- Wire the Fedorite depot and install the web tool-belt from our own forge ---
+# (Done in %post because the chroot has full live repos + can reach our COPR,
+#  unlike %packages depsolve which doesn't honor extra repos under livemedia-creator.)
+dnf -y install dnf-plugins-core
+dnf -y copr enable kannan-08/fedorite-tools
+dnf -y install fedorite-release fedorite-tools-web \
+  || echo "WARN: fedorite depot install failed" >> /root/fedorite-build-warnings.txt
 
 # make sddm the display manager (manual symlink = what `systemctl enable sddm`
 # does, but never returns non-zero in the chroot)
