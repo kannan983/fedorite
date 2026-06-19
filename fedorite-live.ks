@@ -89,7 +89,7 @@ dnsx
 #  unlike %packages depsolve which doesn't honor extra repos under livemedia-creator.)
 dnf -y install dnf-plugins-core
 dnf -y copr enable kannan-08/fedorite-tools
-dnf -y install fedorite-release fedorite-tools-web \
+dnf -y install fedorite-release fedorite-tools \
   || echo "WARN: fedorite depot install failed" >> /root/fedorite-build-warnings.txt
 
 # make sddm the display manager (manual symlink = what `systemctl enable sddm`
