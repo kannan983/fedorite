@@ -97,6 +97,23 @@ dnf -y install fedorite-release fedorite-tools \
 ln -sf /usr/lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
 systemctl set-default graphical.target
 
+# --- Fix (login): autologin the live user explicitly. livesys sets
+#     Session=${DEFAULT_DESKTOP}, which can be blank and leave SDDM at the
+#     greeter. A drop-in with an explicit Session overrides /etc/sddm.conf. ---
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/99-fedorite-autologin.conf <<'AUTOLOGIN'
+[Autologin]
+User=liveuser
+Session=plasma
+Relogin=false
+AUTOLOGIN
+
+# --- Fix (UI): drop the Fedora/Plasma welcome wizard; Fedorite brands itself. ---
+dnf -y remove plasma-welcome 2>/dev/null || true
+for f in /etc/xdg/autostart/*welcome*.desktop; do
+  [ -f "$f" ] && echo "Hidden=true" >> "$f"
+done
+
 # wire the live auto-config to the KDE session (creates liveuser, sddm autologin)
 sed -i 's/^livesys_session=.*/livesys_session="kde"/' /etc/sysconfig/livesys
 systemctl enable livesys.service livesys-late.service
