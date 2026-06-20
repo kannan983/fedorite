@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Fedorite"
+            }
+        ],
+        "Id": "Fedorite",
+        "License": "MIT",
+        "Name": "Fedorite"
+    }
+}

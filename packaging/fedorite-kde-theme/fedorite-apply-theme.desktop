@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Fedorite Theme (first run)
+Comment=Applies the Fedorite wallpaper, color scheme and accent on first login
+Exec=/usr/libexec/fedorite/apply-theme
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true
