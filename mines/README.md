@@ -86,8 +86,11 @@ The full split of "what was given" vs "what was built" lives in [`ledger/what-yo
 | 2 — The First Ingot | First bootable ISO | ✅ Done & boot-tested |
 | 3 — The Copper Forge | Packaging + public repo (COPR) | ✅ Live & public |
 | 4 — Wiring the Depot | ISO built from our own repo; forged `dalfox` | ✅ Done & verified |
+| 5 — Polish & Persistence | boot/login/UI fixes, `fedorite-kde-theme`, Anaconda installer, auto-screenshot harness | ✅ Done & verified |
 | Docs — The Handbook | This documentation | 🚧 Growing each expedition |
-| Next | Vendor deps (harden the forge); recon tool-belt; 3-month daily-driver test | ⏳ Upcoming |
+| Next | (1) persistent dev VM + theme v2 · (2) full tool arsenal · (3) signing + site + release | ⏳ Upcoming |
+
+> **Fedorite is now daily-driver-ready:** auto-boots → autologins → rose-branded KDE → full signed tool belt → "Install to Hard Drive." See [`RESUME.md`](../RESUME.md) for the exact pickup point.
 
 **Try it (on any Fedora machine):**
 ```bash
