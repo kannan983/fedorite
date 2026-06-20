@@ -52,6 +52,10 @@ syslinux
 # depot tooling — lets %post enable our COPR repo
 dnf-plugins-core
 
+# installer — Fedora-native Anaconda live installer ("Install to Hard Drive").
+# livesys-kde already drops its launcher on the live desktop.
+anaconda-live
+
 # ISO bootloaders (BIOS + UEFI) — lorax needs these to build the boot image
 grub2-pc-modules
 grub2-tools
